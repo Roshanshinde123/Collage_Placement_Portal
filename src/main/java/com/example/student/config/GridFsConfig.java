@@ -20,10 +20,8 @@ public class GridFsConfig {
                 .getMongoDatabase()
                 .getName();
 
-        System.out.println("=================================");
         System.out.println("MONGODB DATABASE: " + databaseName);
         System.out.println("GRIDFS BUCKET: documents");
-        System.out.println("=================================");
 
         return new GridFsTemplate(
                 mongoDatabaseFactory,

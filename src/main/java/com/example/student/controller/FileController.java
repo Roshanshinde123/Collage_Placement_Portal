@@ -71,4 +71,15 @@ public class FileController {
                 )
                 .body(new InputStreamResource(resource.getInputStream()));
     }
+    @DeleteMapping("/{fileId}")
+    public ResponseEntity<?> deleteFile(
+            @PathVariable String fileId
+    ) {
+
+        storageService.deleteFile(fileId);
+
+        return ResponseEntity.ok(
+                Map.of("message", "File deleted successfully")
+        );
+    }
 }
