@@ -1,0 +1,23 @@
+:root {
+  /* MITAOE Institutional Design System Palette */
+  --mitaoe-navy: #14264B;
+  --mitaoe-blue: #075A96;
+  --mitaoe-sky: #0E6FB5;
+  --mitaoe-brand-tint: #EFF6FC;
+  --mitaoe-brand-tint-strong: #DCEBF8;
+
+  /* Neutral Surfaces & Typography */
+  --mitaoe-bg-page: #F4F6F9;
+  --mitaoe-bg-card: #FFFFFF;
+  --mitaoe-text-primary: #202B3C;
+  --mitaoe-text-secondary: #667085;
+  --mitaoe-border: #E2E7EE;
+
+  /* Semantic Status Colors */
+  --mitaoe-success: #16865B;
+  --mitaoe-success-bg: #E8F5EF;
+  --mitaoe-warning: #D99A22;
+  --mitaoe-warning-bg: #FEF6E6;
+  --mitaoe-danger: #D64545;
+  --mitaoe-danger-bg: #FDECEC;
+}
