@@ -14,7 +14,7 @@ import com.example.student.exception.DuplicateResourceException;
 import java.util.List;
 
 @Service
-@Transactional
+//@Transactional
 public class StudentService {
 
     private final StudentRepository repository;
@@ -68,7 +68,7 @@ public class StudentService {
         return convertToResponse(repository.save(student));
     }
 
-    @Transactional(readOnly = true)
+//    @Transactional(readOnly = true)
     public List<StudentResponse> getAllStudents() {
 
         return repository.findAll()
@@ -77,7 +77,7 @@ public class StudentService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
+//    @Transactional(readOnly = true)
     public StudentResponse getStudentById(Long id) {
 
         Student student = repository.findById(id)

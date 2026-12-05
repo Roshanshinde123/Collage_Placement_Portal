@@ -34,7 +34,7 @@ public class AuthUser {
     private Role role; //foreign key referencing roles.id to here
 
     @Column(nullable = false)
-    private Boolean enabled=true; //represents whether an account is active or not
+    private Boolean enabled=false; //represents whether an account is active or not
 
     @Column(nullable = false,updatable = false)
     private LocalDateTime createdAt; //Stores time when the account was created

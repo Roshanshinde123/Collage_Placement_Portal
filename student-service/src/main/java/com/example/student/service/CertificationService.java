@@ -9,6 +9,8 @@ import com.example.student.exception.ResourceNotFoundException;
 import com.example.student.repository.CertificationRepository;
 import com.example.student.repository.StudentRepository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,18 +19,19 @@ import java.util.List;
 @Service
 public class CertificationService {
 
+    private static final Logger log =
+            LoggerFactory.getLogger(CertificationService.class);
+
     private final CertificationRepository certificationRepository;
     private final StudentRepository studentRepository;
 
     public CertificationService(
             CertificationRepository certificationRepository,
             StudentRepository studentRepository) {
-
         this.certificationRepository = certificationRepository;
         this.studentRepository = studentRepository;
     }
 
-    // Convert Entity to Response DTO
     private CertificationResponse convertToResponse(
             Certification certification) {
 
@@ -37,8 +40,7 @@ public class CertificationService {
         response.setId(certification.getId());
         response.setStudentId(certification.getStudent().getId());
         response.setTitle(certification.getTitle());
-        response.setIssuingOrganization(
-                certification.getIssuingOrganization());
+        response.setIssuingOrganization(certification.getIssuingOrganization());
         response.setIssueDate(certification.getIssueDate());
         response.setExpiryDate(certification.getExpiryDate());
         response.setCredentialId(certification.getCredentialId());
@@ -47,37 +49,43 @@ public class CertificationService {
         return response;
     }
 
-    // Add Certification
-    @Transactional
+
     public CertificationResponse addCertification(
             Long studentId, CertificationRequest request) {
 
+        log.info("Adding certification for student ID: {}", studentId);
+
         Student student = studentRepository.findById(studentId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Student not found with id: " + studentId));
+                .orElseThrow(() -> {
+                    log.warn("Student not found with ID: {}", studentId);
+                    return new ResourceNotFoundException(
+                            "Student not found with id: " + studentId);
+                });
 
         Certification certification = new Certification();
 
         certification.setTitle(request.getTitle());
-        certification.setIssuingOrganization(
-                request.getIssuingOrganization());
+        certification.setIssuingOrganization(request.getIssuingOrganization());
         certification.setIssueDate(request.getIssueDate());
         certification.setExpiryDate(request.getExpiryDate());
         certification.setCredentialId(request.getCredentialId());
         certification.setCredentialUrl(request.getCredentialUrl());
         certification.setStudent(student);
 
-        return convertToResponse(
-                certificationRepository.save(certification));
+        Certification saved = certificationRepository.save(certification);
+
+        log.info("Certification created successfully with ID: {}", saved.getId());
+
+        return convertToResponse(saved);
     }
 
-    // Get All Certifications of a Student
-    @Transactional(readOnly = true)
     public List<CertificationResponse> getCertificationsByStudent(
             Long studentId) {
 
+        log.debug("Fetching certifications for student ID: {}", studentId);
+
         if (!studentRepository.existsById(studentId)) {
+            log.warn("Student not found with ID: {}", studentId);
             throw new ResourceNotFoundException(
                     "Student not found with id: " + studentId);
         }
@@ -88,55 +96,56 @@ public class CertificationService {
                 .toList();
     }
 
-    // Get Certification by ID
     @Transactional(readOnly = true)
     public CertificationResponse getCertificationById(Long certificationId) {
 
-        Certification certification =
-                certificationRepository.findById(certificationId)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Certification not found with id: "
-                                                + certificationId));
+        log.debug("Fetching certification ID: {}", certificationId);
+
+        Certification certification = findCertification(certificationId);
 
         return convertToResponse(certification);
     }
 
-    // Update Certification
     @Transactional
     public CertificationResponse updateCertification(
             Long certificationId, CertificationRequest request) {
 
-        Certification certification =
-                certificationRepository.findById(certificationId)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Certification not found with id: "
-                                                + certificationId));
+        log.info("Updating certification ID: {}", certificationId);
+
+        Certification certification = findCertification(certificationId);
 
         certification.setTitle(request.getTitle());
-        certification.setIssuingOrganization(
-                request.getIssuingOrganization());
+        certification.setIssuingOrganization(request.getIssuingOrganization());
         certification.setIssueDate(request.getIssueDate());
         certification.setExpiryDate(request.getExpiryDate());
         certification.setCredentialId(request.getCredentialId());
         certification.setCredentialUrl(request.getCredentialUrl());
 
-        return convertToResponse(
-                certificationRepository.save(certification));
+        Certification updated = certificationRepository.save(certification);
+
+        log.info("Certification updated successfully: {}", certificationId);
+
+        return convertToResponse(updated);
     }
 
-    // Delete Certification
-    @Transactional
     public void deleteCertification(Long certificationId) {
 
-        Certification certification =
-                certificationRepository.findById(certificationId)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Certification not found with id: "
-                                                + certificationId));
+        log.info("Deleting certification ID: {}", certificationId);
+
+        Certification certification = findCertification(certificationId);
 
         certificationRepository.delete(certification);
+
+        log.info("Certification deleted successfully: {}", certificationId);
+    }
+
+    private Certification findCertification(Long certificationId) {
+
+        return certificationRepository.findById(certificationId)
+                .orElseThrow(() -> {
+                    log.warn("Certification not found with ID: {}", certificationId);
+                    return new ResourceNotFoundException(
+                            "Certification not found with id: " + certificationId);
+                });
     }
 }
